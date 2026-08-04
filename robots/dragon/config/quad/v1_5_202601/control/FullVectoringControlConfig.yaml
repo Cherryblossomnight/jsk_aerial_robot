@@ -93,7 +93,7 @@ controller:
     limit_err_p: 0.4
     need_d_control: true
 
-  mdx: 0.9
+  mdx: 0.5
   mdy: 2.0
   mdz: 2.0
   Idx: 2.0
