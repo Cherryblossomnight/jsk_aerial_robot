@@ -648,6 +648,20 @@ bool DragonTrackerRLAgent::checkPolicyLayout() const
           ok = false;
         }
     }
+  // history frame content/order; exported comma-joined (older policies lack the key)
+  auto history_terms_it = policy_meta_.find("history_terms");
+  if (history_terms_it != policy_meta_.end())
+    {
+      std::string yaml_history_terms;
+      for (const auto& term : history_terms_)
+        yaml_history_terms += (yaml_history_terms.empty() ? "" : ",") + term;
+      if (history_terms_it->second != yaml_history_terms)
+        {
+          ROS_ERROR("[RL-Tracker] metadata history_terms [%s] != YAML history_terms [%s]!",
+                    history_terms_it->second.c_str(), yaml_history_terms.c_str());
+          ok = false;
+        }
+    }
   // step_dt is check-only: the policy rate always comes from ctrl_loop_du x decimation.
   if (metaNumber(policy_meta_, "step_dt", v))
     {

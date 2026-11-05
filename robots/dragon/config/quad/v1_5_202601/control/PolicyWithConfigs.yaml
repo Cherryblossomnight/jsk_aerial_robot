@@ -26,8 +26,8 @@ rlagent:
     last_action
   ]
   # History (training history_mode): obs = observations | history_length x history_terms,
-  # past frames ordered [t-1, ..., t-H]. To match training, history_terms = every
-  # observations term except target_obs_history, and history_length = obs_history_len.
+  # past frames ordered [t-1, ..., t-H]. Must match training cfg history_terms (same names,
+  # same order) and history_length = obs_history_len; both are checked against the policy metadata.
   history_length: 1
   history_terms: []
   actions: [joint, gimbal, thrust]
@@ -120,8 +120,8 @@ rlagent:
     last_action
   ]
   # History (training history_mode): obs = observations | history_length x history_terms,
-  # past frames ordered [t-1, ..., t-H]. To match training, history_terms = every
-  # observations term except target_obs_history, and history_length = obs_history_len.
+  # past frames ordered [t-1, ..., t-H]. Must match training cfg history_terms (same names,
+  # same order) and history_length = obs_history_len; both are checked against the policy metadata.
   history_length: 1
   history_terms: []
   actions: [joint, gimbal, thrust]
@@ -215,8 +215,8 @@ rlagent:
     last_action
   ]
   # History (training history_mode): obs = observations | history_length x history_terms,
-  # past frames ordered [t-1, ..., t-H]. To match training, history_terms = every
-  # observations term except target_obs_history, and history_length = obs_history_len.
+  # past frames ordered [t-1, ..., t-H]. Must match training cfg history_terms (same names,
+  # same order) and history_length = obs_history_len; both are checked against the policy metadata.
   history_length: 1
   history_terms: []
   actions: [joint, gimbal, thrust]

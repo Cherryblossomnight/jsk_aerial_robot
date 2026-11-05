@@ -1,5 +1,6 @@
 aerial_robot_control_name: aerial_robot_control/dragon_tracker_rlagent
 
+# roslaunch dragon bringup.launch rm:=False sim:=True headless:=False
 # roslaunch dragon bringup_rl_tracking.launch rm:=False sim:=True headless:=False
 # roslaunch dragon bringup_rl_tracking.launch rm:=True sim:=False headless:=True
 # roslaunch motor_test servo_response.launch robot_ns:=dragon
@@ -44,7 +45,7 @@ aerial_robot_control_name: aerial_robot_control/dragon_tracker_rlagent
 #   "policy_name: 'policy/policy-2026-10-12_20-18-42-30k.onnx'"
 
 rlagent:
-  onnx_model_path: "policy/policy-2026-10-23_20-25-44-30k.onnx"
+  onnx_model_path: "policy/policy-2026-10-26_22-45-28-30k.onnx"
   decimation: 5
 
   # ---- target-state FIFO ----
@@ -68,8 +69,8 @@ rlagent:
     last_action
   ]
   # History (training history_mode): obs = observations | history_length x history_terms,
-  # past frames ordered [t-1, ..., t-H]. To match training, history_terms = every
-  # observations term except target_obs_history, and history_length = obs_history_len.
+  # past frames ordered [t-1, ..., t-H]. Must match training cfg history_terms (same names,
+  # same order) and history_length = obs_history_len; both are checked against the policy metadata.
   history_length: 4
   history_terms: [
     # joint_pos,
