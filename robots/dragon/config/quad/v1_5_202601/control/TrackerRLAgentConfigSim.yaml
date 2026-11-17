@@ -41,11 +41,13 @@ aerial_robot_control_name: aerial_robot_control/dragon_tracker_rlagent
 # policy-2026-10-14_21-41-47-33k.onnx
 # 
 
+# policy-2026-11-11_21-44-52-30k.onnx   # PH Reward
+
 # rosservice call /dragon/rlagent/reload_policy \
 #   "policy_name: 'policy/policy-2026-10-12_20-18-42-30k.onnx'"
 
 rlagent:
-  onnx_model_path: "policy/policy-2026-10-26_22-45-28-30k.onnx"
+  onnx_model_path: "policy/policy-2026-11-11_21-44-52-30k.onnx"
   decimation: 5
 
   # ---- target-state FIFO ----

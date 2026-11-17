@@ -12,7 +12,7 @@ Panels:
         - /Bat Volt1
         - /Axes1
       Splitter Ratio: 0.5
-    Tree Height: 758
+    Tree Height: 793
   - Class: rviz/Selection
     Name: Selection
   - Class: rviz/Tool Properties
@@ -66,6 +66,8 @@ Visualization Manager:
       Frame Timeout: 15
       Frames:
         All Enabled: true
+        dragon/back_end:
+          Value: true
         dragon/battery1:
           Value: true
         dragon/battery2:
@@ -94,6 +96,8 @@ Visualization Manager:
           Value: true
         dragon/fc:
           Value: true
+        dragon/front_end:
+          Value: true
         dragon/gimbal1_pitch_module:
           Value: true
         dragon/gimbal1_roll_module:
@@ -115,6 +119,24 @@ Visualization Manager:
         dragon/inter_joint2:
           Value: true
         dragon/inter_joint3:
+          Value: true
+        dragon/j1_center_plate:
+          Value: true
+        dragon/j1_pitch_frame:
+          Value: true
+        dragon/j1_yaw_frame:
+          Value: true
+        dragon/j2_center_plate:
+          Value: true
+        dragon/j2_pitch_frame:
+          Value: true
+        dragon/j2_yaw_frame:
+          Value: true
+        dragon/j3_center_plate:
+          Value: true
+        dragon/j3_pitch_frame:
+          Value: true
+        dragon/j3_yaw_frame:
           Value: true
         dragon/lidar_imu:
           Value: true
@@ -145,7 +167,7 @@ Visualization Manager:
       Name: TF
       Show Arrows: true
       Show Axes: true
-      Show Names: true
+      Show Names: false
       Tree:
         world:
           dragon/root:
@@ -153,6 +175,8 @@ Visualization Manager:
               {}
             dragon/link1:
               dragon/battery1:
+                {}
+              dragon/front_end:
                 {}
               dragon/gimbal1_roll_module:
                 dragon/gimbal1_pitch_module:
@@ -163,6 +187,8 @@ Visualization Manager:
                   dragon/thrust1:
                     {}
               dragon/inter_joint1:
+                dragon/j1_center_plate:
+                  {}
                 dragon/link2:
                   dragon/battery2:
                     {}
@@ -177,6 +203,8 @@ Visualization Manager:
                       dragon/thrust2:
                         {}
                   dragon/inter_joint2:
+                    dragon/j2_center_plate:
+                      {}
                     dragon/link3:
                       dragon/battery3:
                         {}
@@ -189,7 +217,11 @@ Visualization Manager:
                           dragon/thrust3:
                             {}
                       dragon/inter_joint3:
+                        dragon/j3_center_plate:
+                          {}
                         dragon/link4:
+                          dragon/back_end:
+                            {}
                           dragon/battery4:
                             {}
                           dragon/gimbal4_roll_module:
@@ -200,9 +232,21 @@ Visualization Manager:
                                 {}
                               dragon/thrust4:
                                 {}
+                          dragon/j3_yaw_frame:
+                            {}
+                      dragon/j2_yaw_frame:
+                        {}
+                      dragon/j3_pitch_frame:
+                        {}
+                  dragon/j1_yaw_frame:
+                    {}
+                  dragon/j2_pitch_frame:
+                    {}
                   dragon/livox_mid360:
                     dragon/lidar_imu:
                       {}
+              dragon/j1_pitch_frame:
+                {}
       Update Interval: 0
       Value: true
     - Alpha: 1
@@ -215,6 +259,11 @@ Visualization Manager:
         Expand Link Details: false
         Expand Tree: false
         Link Tree Style: Links in Alphabetic Order
+        back_end:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
         battery1:
           Alpha: 1
           Show Axes: false
@@ -239,38 +288,51 @@ Visualization Manager:
           Alpha: 1
           Show Axes: false
           Show Trail: false
+          Value: true
         edf1_right:
           Alpha: 1
           Show Axes: false
           Show Trail: false
+          Value: true
         edf2_left:
           Alpha: 1
           Show Axes: false
           Show Trail: false
+          Value: true
         edf2_right:
           Alpha: 1
           Show Axes: false
           Show Trail: false
+          Value: true
         edf3_left:
           Alpha: 1
           Show Axes: false
           Show Trail: false
+          Value: true
         edf3_right:
           Alpha: 1
           Show Axes: false
           Show Trail: false
+          Value: true
         edf4_left:
           Alpha: 1
           Show Axes: false
           Show Trail: false
+          Value: true
         edf4_right:
           Alpha: 1
           Show Axes: false
           Show Trail: false
+          Value: true
         fc:
           Alpha: 1
           Show Axes: false
           Show Trail: false
+        front_end:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
         gimbal1_pitch_module:
           Alpha: 1
           Show Axes: false
@@ -322,6 +384,51 @@ Visualization Manager:
           Show Trail: false
           Value: true
         inter_joint3:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        j1_center_plate:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        j1_pitch_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        j1_yaw_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        j2_center_plate:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        j2_pitch_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        j2_yaw_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        j3_center_plate:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        j3_pitch_frame:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        j3_yaw_frame:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -433,7 +540,12 @@ Visualization Manager:
       Marker Topic: /dragon/keyframe_tracking/target_visualization
       Name: TargetStates
       Namespaces:
-        {}
+        target_fc: true
+        target_fc_axis_x: true
+        target_fc_axis_y: true
+        target_fc_axis_z: true
+        target_link1_head: true
+        target_link4_tail: true
       Queue Size: 100
       Value: true
     - Alpha: 0.5
@@ -496,12 +608,12 @@ Visualization Manager:
 Window Geometry:
   Displays:
     collapsed: false
-  Height: 1472
+  Height: 1371
   Hide Left Dock: false
   Hide Right Dock: true
   PublishTopic:
     collapsed: false
-  QMainWindow State: 000000ff00000000fd000000040000000000000223000004bafc0200000009fb0000001200530065006c0065006300740069006f006e00000001e10000009b000000b000fffffffb0000001e0054006f006f006c002000500072006f007000650072007400690065007302000001ed000001df00000185000000b0fb000000120056006900650077007300200054006f006f02000001df000002110000018500000122fb000000200054006f006f006c002000500072006f0070006500720074006900650073003203000002880000011d000002210000017afb000000100044006900730070006c006100790073010000006e000003ee0000018200fffffffb0000002000730065006c0065006300740069006f006e00200062007500660066006500720200000138000000aa0000023a00000294fb00000014005700690064006500530074006500720065006f02000000e6000000d2000003ee0000030bfb0000000c004b0069006e0065006300740200000186000001060000030c00000261fb00000018005000750062006c0069007300680054006f0070006900630100000468000000c0000000b000ffffff000000010000010f0000035efc0200000003fb0000001e0054006f006f006c002000500072006f00700065007200740069006500730100000041000000780000000000000000fb0000000a00560069006500770073000000003b0000035e0000013200fffffffb0000001200530065006c0065006300740069006f006e010000025a000000b200000000000000000000000200000490000000a9fc0100000001fb0000000a00560069006500770073030000004e00000080000002e10000019700000003000009740000005efc0100000002fb0000000800540069006d0065010000000000000974000006ec00fffffffb0000000800540069006d0065010000000000000450000000000000000000000745000004ba00000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
+  QMainWindow State: 000000ff00000000fd000000040000000000000223000004a1fc0200000009fb0000001200530065006c0065006300740069006f006e00000001e10000009b0000005c00fffffffb0000001e0054006f006f006c002000500072006f007000650072007400690065007302000001ed000001df00000185000000b0fb000000120056006900650077007300200054006f006f02000001df000002110000018500000122fb000000200054006f006f006c002000500072006f0070006500720074006900650073003203000002880000011d000002210000017afb000000100044006900730070006c006100790073010000003b000003de000000c700fffffffb0000002000730065006c0065006300740069006f006e00200062007500660066006500720200000138000000aa0000023a00000294fb00000014005700690064006500530074006500720065006f02000000e6000000d2000003ee0000030bfb0000000c004b0069006e0065006300740200000186000001060000030c00000261fb00000018005000750062006c0069007300680054006f007000690063010000041f000000bd0000006e00ffffff000000010000010f0000035efc0200000003fb0000001e0054006f006f006c002000500072006f00700065007200740069006500730100000041000000780000000000000000fb0000000a00560069006500770073000000003b0000035e000000a000fffffffb0000001200530065006c0065006300740069006f006e010000025a000000b200000000000000000000000200000490000000a9fc0100000001fb0000000a00560069006500770073030000004e00000080000002e10000019700000003000009be0000005efc0100000002fb0000000800540069006d00650100000000000009be0000030700fffffffb0000000800540069006d0065010000000000000450000000000000000000000795000004a100000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
   Selection:
     collapsed: false
   Time:
@@ -510,6 +622,6 @@ Window Geometry:
     collapsed: false
   Views:
     collapsed: true
-  Width: 2420
-  X: 140
-  Y: 54
+  Width: 2494
+  X: 66
+  Y: 302
