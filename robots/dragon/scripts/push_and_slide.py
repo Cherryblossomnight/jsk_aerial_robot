@@ -81,9 +81,9 @@ if __name__ == "__main__":
     nav_msg.pos_xy_nav_mode = 4 # pos_vel mode
 
 
-    nav_msg.target_pos_x = -0.2
+    nav_msg.target_pos_x = 0.4
     nav_msg.target_vel_x = 0.0
-    nav_msg.target_pos_y = 0.0
+    nav_msg.target_pos_y = -0.6
     nav_msg.target_vel_y = 0.0
 
     nav_msg.pos_z_nav_mode = 4 
@@ -101,10 +101,11 @@ if __name__ == "__main__":
     print("preparation 2")
     print(joint_states)
 
-    for i in range(10):
+    for i in range(5):
         nav_msg = FlightNav()
         nav_msg.pos_xy_nav_mode = 4
-        nav_msg.target_pos_x = -0.10 + (0.3/10) * (i+1)
+        nav_msg.target_pos_x = 0.4 + (0.35/5) * (i+1)
+        nav_msg.target_pos_y = -0.6
 
         nav_msg.yaw_nav_mode = 4 
         nav_msg.target_yaw = -joint_states.position[11] - joint_states.position[13]
@@ -113,9 +114,14 @@ if __name__ == "__main__":
         nav_msg.target_vel_z = 0.0
         nav_pub.publish(nav_msg)
 
-        time.sleep(0.5)
+        time.sleep(1.5)
     print("preparation 3")
     round = 0
+
+    nav_msg = FlightNav()
+    nav_msg.yaw_nav_mode = 4 
+    nav_msg.target_yaw = -joint_states.position[11] - joint_states.position[13]
+    nav_pub.publish(nav_msg)
     time.sleep(5)
 
     while not rospy.is_shutdown():
@@ -128,11 +134,11 @@ if __name__ == "__main__":
         filted_force_x = external_wrench.wrench.force.x * 0.1 + force_x * 0.9
         nav_msg.pos_xy_nav_mode = 4
 
-        nav_msg.target_pos_x = 0.2
+        nav_msg.target_pos_x = 0.75
         #nav_msg.target_pos_x = -1.20 + (external_wrench.wrench.force.x + 0.6)/0.5*0.05
         nav_msg.target_vel_x = 0.0
-        nav_msg.target_pos_y = 0.3 * math.sin(math.pi * round / 1600)
-        nav_msg.target_vel_y = 0.087 * math.pi * math.cos(math.pi * round / 1600)
+        nav_msg.target_pos_y = -0.6+0.3 * math.sin(math.pi * round / 1600)
+        nav_msg.target_vel_y = 0.05 * math.pi * math.cos(math.pi * round / 1600)
 
         #nav_msg.target_acc_y = -0.048 * math.pi * math.pi * math.cos(math.pi * round / 50)
         nav_msg.pos_z_nav_mode = 4 

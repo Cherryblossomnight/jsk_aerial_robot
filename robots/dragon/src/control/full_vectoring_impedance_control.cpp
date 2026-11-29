@@ -1818,8 +1818,8 @@ void DragonFullVectoringImpedanceController::admittanceControl()
   //   else if (xd_(0) < 0.8)
   //     xd_(0) = 0.8;
     geometry_msgs::Pose ee_pose;
-    std::cout<<"fext_"<<fx_<<std::endl;
-    std::cout<<"xd_"<<xd_<<std::endl;
+    // std::cout<<"fext_"<<fx_<<std::endl;
+
     ee_pose.position.x = xd_;
 
     // ---------------CoG--------------------
@@ -1876,6 +1876,7 @@ void DragonFullVectoringImpedanceController::admittanceControl()
 
   if (plan_flag_)
   {
+        std::cout<<"xd_"<<xd_<<std::endl;
      xd_ddot_ = ((fx_ - fxref_) - Ka * (xd_ - xref_) - Ca * xd_dot_) / Ma;
   xd_ += xd_dot_ * dt;
   xd_dot_ += xd_ddot_ * dt;
@@ -1887,7 +1888,7 @@ void DragonFullVectoringImpedanceController::admittanceControl()
     xd_ = 0.75;
     geometry_msgs::Pose ee_pose;
     std::cout<<"fext_"<<fx_<<std::endl;
-    std::cout<<"xd_"<<xd_<<std::endl;
+    // std::cout<<"xd_"<<xd_<<std::endl;
     ee_pose.position.x = xd_;
 
     // ---------------CoG--------------------
@@ -1915,7 +1916,7 @@ void DragonFullVectoringImpedanceController::admittanceControl()
     joint_processed_joint(joint_index_map.find(std::string("joint3_pitch"))->second) = q_result_(4);
     joint_processed_joint(joint_index_map.find(std::string("joint3_yaw"))->second) = q_result_(5);
     robot_model_for_control_->updateRobotModel(joint_processed_joint);
-    
+     //std::cout<<"q1"<<q_result_(0)<<" q2"<<q_result_(1)<<" q3"<<q_result_(2)<<" q4"<<q_result_(3)<<" q5"<<q_result_(4)<<" q6"<<q_result_(5)<<std::endl;
   }
   else
   {
@@ -1924,7 +1925,7 @@ void DragonFullVectoringImpedanceController::admittanceControl()
     // pd_ddot_ = Eigen::Vector3d::Zero();
     // fext_ = Eigen::Vector3d::Zero();
   }
-    std::cout<<"q1"<<q_result_(0)<<" q2"<<q_result_(1)<<" q3"<<q_result_(2)<<" q4"<<q_result_(3)<<" q5"<<q_result_(4)<<" q6"<<q_result_(5)<<std::endl;
+   
   time_ = ros::Time::now();
 
 }
