@@ -100,9 +100,10 @@ void UnderActuatedTiltedImpedanceController::controlCore()
   Eigen::Matrix3d I = robot_model_->getInertia<Eigen::Matrix3d>();
  
   Eigen::Matrix3d Id = Eigen::Matrix3d::Zero();
-  Id(0, 0) = Idx_ * I(0, 0);
-  Id(1, 1) = Idy_ * I(1, 1);
-  Id(2, 2) = Idz_ * I(2, 2);
+  // Id(0, 0) = Idx_ * I(0, 0);
+  // Id(1, 1) = Idy_ * I(1, 1);
+  // Id(2, 2) = Idz_ * I(2, 2);
+  Id = 10 * I;
 
   // Control gains 
   // Translational gains

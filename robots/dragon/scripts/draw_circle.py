@@ -60,22 +60,22 @@ if __name__ == "__main__":
     mode_msg.data = 2
     mode_pub.publish(mode_msg)
     print("Mode change to be-centric")
-    time.sleep(3)
+    time.sleep(10)
   
     nav_msg = FlightNav()
     nav_msg.pos_xy_nav_mode = 4 # pos_vel mode
-    nav_msg.target_pos_x = -0.60
-    nav_msg.target_pos_y = 0.48
+    nav_msg.target_pos_x = -0.0
+    nav_msg.target_pos_y = 0.3
 
     nav_msg.pos_z_nav_mode = 4 
     nav_msg.target_pos_z = 1.2
 
     nav_msg.yaw_nav_mode = 4 
-    nav_msg.target_yaw = -math.pi / 2
+    nav_msg.target_yaw = -math.pi/2
 
     nav_pub.publish(nav_msg)
     print("Fly to initial pose [", nav_msg.target_pos_x, ",", nav_msg.target_pos_y, ",", nav_msg.target_pos_z, ",", nav_msg.target_yaw, "]"    )
-    time.sleep(5)
+    time.sleep(10)
 
     joints = JointState()
     joints.name = ["joint1_yaw", "joint2_yaw", "joint3_yaw"]
@@ -85,14 +85,14 @@ if __name__ == "__main__":
     time.sleep(7)
     nav_msg = FlightNav()
     nav_msg.pos_xy_nav_mode = 4 # pos_vel mode
-    nav_msg.target_pos_x = -0.42
-    nav_msg.target_pos_y = 0.48
+    nav_msg.target_pos_x = -0.0
+    nav_msg.target_pos_y = 0.3
 
     nav_msg.pos_z_nav_mode = 4 
     nav_msg.target_pos_z = 1.2
 
     nav_msg.yaw_nav_mode = 4 
-    nav_msg.target_yaw = -math.pi / 2
+    nav_msg.target_yaw = -math.pi/2
 
     nav_pub.publish(nav_msg)
     time.sleep(3)
@@ -104,38 +104,55 @@ if __name__ == "__main__":
 
     while not rospy.is_shutdown():
         round += 1
-        if round > 6400:
-            round -= 6400
+        # if round > 6400:
+        #     round -= 6400
+        if round > 2400:
+            round -= 2400
         # nav_msg = FlightNav()
         # nav_msg.pos_xy_nav_mode = 4 # pos_vel mode
         # nav_msg.target_pos_x = -0.35
-        # nav_msg.target_pos_y = 0.0 - 0.2 * math.sin(math.pi * round / 1600)
+        # nav_msg.target_pos_y = 0.0 - 0.2 * math.sin(math.pi * round / 1200)
 
         # nav_msg.pos_z_nav_mode = 4 
-        # nav_msg.target_pos_z = 1.2 + 0.2 * math.cos(math.pi * round / 1600)
+        # nav_msg.target_pos_z = 1.2 + 0.2 * math.cos(math.pi * round / 1200)
 
         # nav_msg.yaw_nav_mode = 4 
         # nav_msg.target_yaw = 0.0
 
         # nav_pub.publish(nav_msg)
      
-        ee_pos_msg = PointStamped()
-        ee_pos_msg.point.x = 0.528 + 0.2 * math.sin(math.pi * round / 1600)
+        # ee_pos_msg = PointStamped()
+        # if round <= 400: 
+        #     ee_pos_msg.point.x = 0.528 + 0.2 * math.sin(math.pi * round / 1600)
+        #     #ee_pos_msg.point.x = 0.428 + 0.2 * math.sin(math.pi * round / 1600)
+        #     ee_pos_msg.point.y = 1.42
+        #     ee_pos_msg.point.z = 0.00 + 0.25 * math.cos(math.pi * round / 1600)
+        # if round < 4400 and round > 400: 
+        #     ee_pos_msg.point.x = 0.528 + 0.2 * math.sin(math.pi * (round + 1600) / 8000)
+        #     #ee_pos_msg.point.x = 0.428 + 0.2 * math.sin(math.pi * round / 1600)
+        #     ee_pos_msg.point.y = 1.42
+        #     ee_pos_msg.point.z = 0.00 + 0.25 * math.cos(math.pi * (round + 1600) / 8000)
+        # if round  >= 4400: 
+        #     ee_pos_msg.point.x = 0.528 + 0.2 * math.sin(math.pi * (round - 3200) / 1600)
+        #     #ee_pos_msg.point.x = 0.428 + 0.2 * math.sin(math.pi * round / 1600)
+        #     ee_pos_msg.point.y = 1.42
+        #     ee_pos_msg.point.z = 0.00 + 0.25 * math.cos(math.pi * (round - 3200) / 1600)
+        ee_pos_msg.point.x = 0.528 + 0.2 * math.sin(math.pi * round / 1200)
         #ee_pos_msg.point.x = 0.428 + 0.2 * math.sin(math.pi * round / 1600)
-        ee_pos_msg.point.y = 1.38
-        ee_pos_msg.point.z = 0.00 + 0.2 * math.cos(math.pi * round / 1600)
-        if round < 4400 and round > 400: 
+        ee_pos_msg.point.y = 1.42
+        ee_pos_msg.point.z = 0.00 + 0.2 * math.cos(math.pi * round / 1200)
+        
+        # nav_msg = FlightNav()
+        # nav_msg.pos_xy_nav_mode = 4 # pos_vel mode
+        # nav_msg.target_pos_x = -0.42
+        # nav_msg.target_pos_y = 0.48 + 1*(round / 3200)
+        # nav_msg.pos_z_nav_mode = 4 
+        # nav_msg.target_pos_z = 1.2
 
-            ee_pos_msg.point.x = 0.528 + 0.2 * math.sin(math.pi * (round + 1600) / 8000)
-            #ee_pos_msg.point.x = 0.428 + 0.2 * math.sin(math.pi * round / 1600)
-            ee_pos_msg.point.y = 1.42
-            ee_pos_msg.point.z = 0.00 + 0.2 * math.cos(math.pi * (round + 1600) / 8000)
-        if round  >= 4400: 
-            ee_pos_msg.point.x = 0.528 + 0.2 * math.sin(math.pi * (round - 3200) / 1600)
-            #ee_pos_msg.point.x = 0.428 + 0.2 * math.sin(math.pi * round / 1600)
-            ee_pos_msg.point.y = 1.42
-            ee_pos_msg.point.z = 0.00 + 0.2 * math.cos(math.pi * (round - 3200) / 1600)
-   
+        # nav_msg.yaw_nav_mode = 4 
+        # nav_msg.target_yaw = -math.pi / 2
+
+        # nav_pub.publish(nav_msg)
         trajectory_pub.publish(ee_pos_msg)
 
         if round == 10:

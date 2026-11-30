@@ -54,7 +54,7 @@ servo_controller:
     zero_point_offset: 2047
 
     simulation:
-      pid: {p: 50.0, i: 0.01, d: 1.0, i_clamp_min: -3.0, i_clamp_max: 3.0}
+      pid: {p: 50.0, i: 0.01, d: 0.3, i_clamp_min: -3.0, i_clamp_max: 3.0}
       init_value: 0.0
       type: effort_controllers/JointPositionController
 
