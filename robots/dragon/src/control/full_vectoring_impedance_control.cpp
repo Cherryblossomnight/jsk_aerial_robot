@@ -404,6 +404,8 @@ void DragonFullVectoringImpedanceController::initialize(ros::NodeHandle nh, ros:
   est_external_wrench_ = Eigen::VectorXd::Zero(6);
   init_sum_momentum_ = Eigen::VectorXd::Zero(6);
   integrate_term_ = Eigen::VectorXd::Zero(6);
+  pre_I_ = robot_model_->getInertia<Eigen::Matrix3d>();
+  pre_be_pos_ = Eigen::Vector3d::Zero();
   prev_est_wrench_timestamp_ = 0;
   fz_bias_ = 0;
   tx_bias_ = 0;
@@ -973,6 +975,7 @@ void DragonFullVectoringImpedanceController::controlCore()
   double target_pitch3 = joint_positions(joint_index_map.find(std::string("joint3_pitch"))->second);
   double target_yaw3 = joint_positions(joint_index_map.find(std::string("joint3_yaw"))->second);
   KDL::Rotation desire_cog;
+ 
 
   if (pos_mode_ == COG_POSITION)
   {
@@ -986,6 +989,11 @@ void DragonFullVectoringImpedanceController::controlCore()
   {
     desire_cog = KDL::Rotation::RotY(target_pitch1) * KDL::Rotation::RotZ(target_yaw1);
   }
+
+  tf::Matrix3x3 desire_cog_tf(desire_cog(0, 0), desire_cog(0, 1), desire_cog(0, 2),
+    desire_cog(1, 0), desire_cog(1, 1), desire_cog(1, 2),
+    desire_cog(2, 0), desire_cog(2, 1), desire_cog(2, 2)
+  );
     
   robot_model_->setCogDesireOrientation(desire_cog);
   robot_model_for_control_->setCogDesireOrientation(desire_cog);
@@ -1001,10 +1009,10 @@ void DragonFullVectoringImpedanceController::controlCore()
   Eigen::Matrix3d I = robot_model_->getInertia<Eigen::Matrix3d>();
  
   Eigen::Matrix3d Id = Eigen::Matrix3d::Zero();
-  // Id(0, 0) = Idx_ * I(0, 0);
-  // Id(1, 1) = Idy_ * I(1, 1);
-  // Id(2, 2) = Idz_ * I(2, 2);
-  Id = I;
+  Id(0, 0) = Idx_ * I(0, 0);
+  Id(1, 1) = Idy_ * I(1, 1);
+  Id(2, 2) = Idz_ * I(2, 2);
+  // Id = I;
 
   // Control gains 
   // Translational gains
@@ -1047,7 +1055,9 @@ void DragonFullVectoringImpedanceController::controlCore()
   omega(0) = omega_.x();
   omega(1) = omega_.y();
   omega(2) = omega_.z();
-  tf::Vector3 target_omega_cog = uav_rot.inverse() * target_omega_;
+  tf::Vector3 target_omega = uav_rot.inverse() * target_omega_;
+
+
 
   Eigen::Vector3d ee_pos = aerial_robot_model::kdlToEigen(robot_model_->getSegmentsTf().at("end_frame").p);
   Eigen::Vector3d be_pos = aerial_robot_model::kdlToEigen(robot_model_->getSegmentsTf().at("link1").p);
@@ -1064,12 +1074,16 @@ void DragonFullVectoringImpedanceController::controlCore()
   cog_pos_world[0] = pos_.x();
   cog_pos_world[1] = pos_.y();
   cog_pos_world[2] = pos_.z();
+  Eigen::Vector3d cog_vel_world = Eigen::Vector3d::Zero();
+  cog_vel_world[0] = vel_.x();
+  cog_vel_world[1] = vel_.y();
+  cog_vel_world[2] = vel_.z();
   Eigen::Vector3d ee_pos_cog = cog_rotation.transpose()*(ee_pos-cog_pos);
   Eigen::Vector3d be_pos_cog = cog_rotation.transpose()*(be_pos-cog_pos);
-  Eigen::Matrix3d ee_cog = cog_rotation.transpose()*ee_rot;
-  Eigen::Matrix3d be_cog = cog_rotation.transpose()*be_rot;
   Eigen::Vector3d ee_pos_world = cog_pos_world+R*cog_rotation.transpose()*(ee_pos-cog_pos);
   Eigen::Vector3d be_pos_world = cog_pos_world+R*cog_rotation.transpose()*(be_pos-cog_pos);
+  Eigen::Vector3d ee_vel_world = cog_vel_world + aerial_robot_model::skew(omega) * cog_rotation.transpose()*(ee_pos-cog_pos);
+  Eigen::Vector3d be_vel_world = cog_vel_world + aerial_robot_model::skew(omega) * cog_rotation.transpose()*(be_pos-cog_pos);
 
 //  std::cout<<"ee_pos_cog"<<ee_pos_cog<<std::endl;
 //  std::cout<<"be_pos_cog"<<be_pos_cog<<std::endl;
@@ -1082,12 +1096,18 @@ void DragonFullVectoringImpedanceController::controlCore()
     delta_p(0) = pos_.x() - target_pos_.x();
     delta_p(1) = pos_.y() - target_pos_.y();
     delta_p(2) = pos_.z() - target_pos_.z();
+    delta_v(0) = vel_.x() - target_vel_.x();
+    delta_v(1) = vel_.y() - target_vel_.y();
+    delta_v(2) = vel_.z() - target_vel_.z();
   }
   else if (pos_mode_ == EE_POSITION)
   {
     delta_p(0) = ee_pos_world.x() - target_pos_.x();
     delta_p(1) = ee_pos_world.y() - target_pos_.y();
     delta_p(2) = ee_pos_world.z() - target_pos_.z();
+    delta_v(0) = ee_vel_world.x() - target_vel_.x();
+    delta_v(1) = ee_vel_world.y() - target_vel_.y();
+    delta_v(2) = ee_vel_world.z() - target_vel_.z();
 
   }
   else if (pos_mode_ == BE_POSITION)
@@ -1095,23 +1115,31 @@ void DragonFullVectoringImpedanceController::controlCore()
     delta_p(0) = be_pos_world.x() - target_pos_.x();
     delta_p(1) = be_pos_world.y() - target_pos_.y();
     delta_p(2) = be_pos_world.z() - target_pos_.z();
+    delta_v(0) = be_vel_world.x() - target_vel_.x();
+    delta_v(1) = be_vel_world.y() - target_vel_.y();
+    delta_v(2) = be_vel_world.z() - target_vel_.z(); 
   }
 
   
-  delta_v(0) = vel_.x() - target_vel_.x();
-  delta_v(1) = vel_.y() - target_vel_.y();
-  delta_v(2) = vel_.z() - target_vel_.z();
+  // delta_v(0) = vel_.x() - target_vel_.x();
+  // delta_v(1) = vel_.y() - target_vel_.y();
+  // delta_v(2) = vel_.z() - target_vel_.z();
 
   //clampEstExternalWrench();
-
+  double dt = (ros::Time::now() - time_).toSec();
   // Calculate target acceleration in world frame
   Eigen::VectorXd lin_acc_cmd = Eigen::VectorXd::Zero(3);
   for (int i = 0; i < 3; i++)
     lin_acc_cmd(i) = (1 / md(i) - 1 / uav_mass) * est_external_wrench_[i] + (-Kdt(i) * delta_v(i) - Kpt(i) * delta_p(i));
+  
+  // lin_acc_cmd -= uav_mass * (aerial_robot_model::skew(omega)*aerial_robot_model::skew(omega)*R*be_pos_cog+aerial_robot_model::skew(omega)*((R*be_pos_cog)-pre_be_pos_)/dt);
+
+  Eigen::VectorXd limit_t = Eigen::VectorXd::Constant(3, 1.5);
+  clampCommand(lin_acc_cmd, limit_t);
  
   double rate = pid_controllers_.at(Z).result() / (aerial_robot_estimation::G);
   // if (rate >= 1.0)
-  //   rate = 1.0;
+  rate = 1.0;
   //std::cout<<"rate: "<<rate;
   lin_acc_cmd(2) += rate * aerial_robot_estimation::G;
   // Eigen::VectorXd limit_t = Eigen::VectorXd::Constant(3, 1.4);
@@ -1130,20 +1158,8 @@ void DragonFullVectoringImpedanceController::controlCore()
 
   Eigen::Matrix3d target_R = (Eigen::AngleAxisd(target_rpy_.z(), Eigen::Vector3d::UnitZ()) * Eigen::AngleAxisd(target_rpy_.y(), Eigen::Vector3d::UnitY()) * Eigen::AngleAxisd(target_rpy_.x(), Eigen::Vector3d::UnitX())).toRotationMatrix();
   Eigen::Matrix3d eR = Eigen::Matrix3d::Identity();
-  if (pos_mode_ == COG_POSITION)
-  {
-    eR = (target_R.transpose() * R - R.transpose() * target_R);
-  }
-  else if (pos_mode_ == EE_POSITION)
-  {
-    eR = (target_R.transpose() * (R * ee_cog) - (R * ee_cog).transpose() * target_R);
-  }
-  else if (pos_mode_ == BE_POSITION)
-  {
-    eR = (target_R.transpose() * (R * be_cog) - (R * be_cog).transpose() * target_R);
-  }
   
- 
+  eR = (target_R.transpose() * R - R.transpose() * target_R);
   delta_p(3) = (eR(2, 1) - eR(1, 2)) / 2;
   delta_p(4) = (eR(0, 2) - eR(2, 0)) / 2;
   delta_p(5) = (eR(1, 0) - eR(0, 1)) / 2;
@@ -1151,22 +1167,28 @@ void DragonFullVectoringImpedanceController::controlCore()
   // omega_x_ = alpha * omega_.x() + (1 - alpha) * omega_x_;
   // omega_y_ = alpha * omega_.y() + (1 - alpha) * omega_y_;
   // omega_z_ = alpha * omega_.z() + (1 - alpha) * omega_z_;
-  delta_v(3) = omega_.x() - target_omega_cog.x();
-  delta_v(4) = omega_.y() - target_omega_cog.y();
-  delta_v(5) = omega_.z() - target_omega_cog.z();
+  delta_v(3) = omega_.x() - target_omega.x();
+  delta_v(4) = omega_.y() - target_omega.y();
+  delta_v(5) = omega_.z() - target_omega.z();
+
+
   Eigen::VectorXd ang_acc_cmd = Eigen::VectorXd::Zero(3);
-  //lin_acc_cmd(2) -= aerial_robot_estimation::G;
-  ang_acc_cmd = (Id.inverse() - I.inverse()) * est_external_wrench_.segment(3, 3) 
+  // lin_acc_cmd(2) -= aerial_robot_estimation::G;
+  ang_acc_cmd = (Id.inverse()-I.inverse()) * est_external_wrench_.tail(3)
+  - Id.inverse()*aerial_robot_model::skew(be_pos_cog)*R.inverse()*est_external_wrench_.head(3) 
   + (-Kd * delta_v.segment(3, 3) - Kp * delta_p.segment(3, 3)) 
-  - I.inverse() * aerial_robot_model::skew(omega) * I * omega;
-  // + Id.inverse() * be_pos_cog.cross(R.transpose() * lin_acc_cmd * uav_mass);
+  + I.inverse()*aerial_robot_model::skew(omega) * I * omega;
+  // + I.inverse()*(I - pre_I_)*omega/dt;
+  // 
+  //  + Id.inverse()* be_pos_cog.cross(R.transpose() * lin_acc_cmd * uav_mass);
+  //  lin_acc_cmd(2) += aerial_robot_estimation::G;
   // std::cout<<"aaa"<<R.transpose() * lin_acc_cmd<<std::endl;
   // std::cout<<"bba"<<be_pos_cog<<std::endl;
   // std::cout<<"cca"<<be_pos_cog.cross(R.transpose() * lin_acc_cmd)<<std::endl;
   //lin_acc_cmd(2) += aerial_robot_estimation::G;
   //ang_acc_cmd = (Id.inverse() - I.inverse()) * est_external_wrench_.segment(3, 3) + (-Kd * delta_v.segment(3, 3) - Kp * delta_p.segment(3, 3));
-  //Eigen::VectorXd limit_r = Eigen::VectorXd::Constant(3, 6.0);
-  //clampCommand(ang_acc_cmd, limit_r);
+  Eigen::VectorXd limit_r = Eigen::VectorXd::Constant(3, 3.0);
+  clampCommand(ang_acc_cmd, limit_r);
 
   tf::Vector3 target_ang_acc(ang_acc_cmd(0),
                              ang_acc_cmd(1),
@@ -1211,7 +1233,7 @@ void DragonFullVectoringImpedanceController::controlCore()
 
   for(int i = 0; i < 3; i++)
     {
-      if(fabs(target_omega_[i]) > gimbal_roll_target_ang_vel_thresh_)
+  //     if(fabs(target_omega_[i]) > gimbal_roll_target_ang_vel_thresh_)
         target_ang_acc_low_freq[i] = ang_acc_cmd[i];
     }
 
@@ -1229,27 +1251,45 @@ void DragonFullVectoringImpedanceController::controlCore()
   target_acc_high_freq.head(3) = Eigen::Vector3d(target_lin_acc_high_freq.x(), target_lin_acc_high_freq.y(), target_lin_acc_high_freq.z());
   target_acc_high_freq.tail(3) = Eigen::Vector3d(target_ang_acc_high_freq.x(), target_ang_acc_high_freq.y(), target_ang_acc_high_freq.z());
 
-  // imp_cmd_.full_cmd.force.x = target_acc_low_freq.tail(3)[0];
-  // imp_cmd_.full_cmd.force.y = target_acc_low_freq.tail(3)[1];
-  // imp_cmd_.full_cmd.force.z = target_acc_low_freq.tail(3)[2];
-  // imp_cmd_.full_cmd.torque.x = (-Kp * delta_p.segment(3, 3))[0];
-  // imp_cmd_.full_cmd.torque.y = (-Kp * delta_p.segment(3, 3))[1];
-  // imp_cmd_.full_cmd.torque.z = (-Kp * delta_p.segment(3, 3))[2];
-  // imp_cmd_.imp_cmd.force.x = - (I.inverse() * aerial_robot_model::skew(omega) * I * omega)[0];
-  // imp_cmd_.imp_cmd.force.y = - (I.inverse() * aerial_robot_model::skew(omega) * I * omega)[1];
-  // imp_cmd_.imp_cmd.force.z = - (I.inverse() * aerial_robot_model::skew(omega) * I * omega)[2];
-  imp_cmd_.full_cmd.force.x = target_acc_low_freq.head(3)[0];
-  imp_cmd_.full_cmd.force.y = target_acc_low_freq.head(3)[1];
-  imp_cmd_.full_cmd.force.z = target_acc_low_freq.head(3)[2];
-  imp_cmd_.full_cmd.torque.x = lin_acc_cmd[0];
-  imp_cmd_.full_cmd.torque.y = lin_acc_cmd[1];
-  imp_cmd_.full_cmd.torque.z = lin_acc_cmd[2];
-  imp_cmd_.imp_cmd.force.x = (1 / md(0) - 1 / uav_mass) * est_external_wrench_[0];
-  imp_cmd_.imp_cmd.force.y = (1 / md(1) - 1 / uav_mass) * est_external_wrench_[1];
-  imp_cmd_.imp_cmd.force.z = (1 / md(2) - 1 / uav_mass) * est_external_wrench_[2];
-  imp_cmd_.pd_cmd.force.x = (-Kdt(0) * delta_v(0) - Kpt(0) * delta_p(0));
-  imp_cmd_.pd_cmd.force.y = (-Kdt(1) * delta_v(1) - Kpt(1) * delta_p(1));
-  imp_cmd_.pd_cmd.force.z = (-Kdt(2) * delta_v(2) - Kpt(2) * delta_p(2));
+
+  // imp_cmd_.full_cmd.force.x = target_acc_low_freq[0];
+  // imp_cmd_.full_cmd.force.y = target_acc_low_freq[1];
+  // imp_cmd_.full_cmd.force.z = target_acc_low_freq[2];
+  // imp_cmd_.full_cmd.torque.x = target_acc_low_freq[3];
+  // imp_cmd_.full_cmd.torque.y = target_acc_low_freq[4];
+  // imp_cmd_.full_cmd.torque.z = target_acc_low_freq[5];
+  // imp_cmd_.imp_cmd.force.x = (1 / md(0) - 1 / uav_mass) * est_external_wrench_[0];
+  // imp_cmd_.imp_cmd.force.y = (1 / md(1) - 1 / uav_mass) * est_external_wrench_[1];
+  // imp_cmd_.imp_cmd.force.z = (1 / md(2) - 1 / uav_mass) * est_external_wrench_[2];
+
+  //  Eigen::Matrix3d inertia = robot_model_->getInertia<Eigen::Matrix3d>();
+  // double mass = robot_model_->getMass();
+
+
+
+
+
+  imp_cmd_.full_cmd.force.x = ((I - pre_I_)*omega/dt)[0];
+  imp_cmd_.full_cmd.force.y = ((I - pre_I_)*omega/dt)[1];
+  imp_cmd_.full_cmd.force.z = ((I - pre_I_)*omega/dt)[2];
+
+  imp_cmd_.imp_cmd.force.x = I(1, 0);
+  imp_cmd_.imp_cmd.force.y = I(1, 1);
+  imp_cmd_.imp_cmd.force.z = I(1, 2);
+  
+  imp_cmd_.pd_cmd.force.x = I(2, 0);
+  imp_cmd_.pd_cmd.force.y = I(2, 1);
+  imp_cmd_.pd_cmd.force.z = I(2, 2);
+  
+  imp_cmd_.imp_cmd.torque.x = ((Id.inverse() - I.inverse()) * est_external_wrench_.segment(3, 3))[0];
+  imp_cmd_.imp_cmd.torque.y = ((Id.inverse() - I.inverse()) * est_external_wrench_.segment(3, 3))[1];
+  imp_cmd_.imp_cmd.torque.z = ((Id.inverse() - I.inverse()) * est_external_wrench_.segment(3, 3))[2];
+  // imp_cmd_.pd_cmd.force.x = (I.inverse() * aerial_robot_model::skew(omega) * I * omega)[0];
+  // imp_cmd_.pd_cmd.force.y =  (- Kp * delta_p.segment(3, 3))[1];
+  // imp_cmd_.pd_cmd.force.z = (I.inverse() * aerial_robot_model::skew(omega) * I * omega)[2];
+  imp_cmd_.pd_cmd.torque.x = (-Kd * delta_v.segment(3, 3) - Kp * delta_p.segment(3, 3))[0];
+  imp_cmd_.pd_cmd.torque.y = (-Kd * delta_v.segment(3, 3))[1];
+  imp_cmd_.pd_cmd.torque.z = (-Kd * delta_v.segment(3, 3) - Kp * delta_p.segment(3, 3))[2];
   // imp_command_pub_.publish(imp_cmd_);
 //  std::cout<<"Kpt(2)"<<Kpt(2)<<std::endl;
 //  std::cout<<"delta_p(2)"<<delta_p(2)<<std::endl;
@@ -1385,7 +1425,7 @@ void DragonFullVectoringImpedanceController::controlCore()
           extra_vectoring_forces_.resize(0);
         }
     }
-  admittanceControl();
+  // admittanceControl();
 
   // TODO: we need to compensate a nonlinear term w x (Jw) for rotational motion.
   // solution1: using the raw angular velocity: https://ieeexplore.ieee.org/document/5717652, problem is the noisy of raw omega
@@ -1730,7 +1770,31 @@ void DragonFullVectoringImpedanceController::controlCore()
     }
 
   prev_target_gimbal_angles_ = target_gimbal_angles_;
+  pre_I_ = I;
+  pre_be_pos_ = R*be_pos_cog;
   admittanceControl();
+  time_ = ros::Time::now();
+}
+
+void DragonFullVectoringImpedanceController::clampCommand(Eigen::VectorXd &cmd, const Eigen::Vector3d &limit)
+{
+  if (cmd.size() != limit.size())
+  {
+    ROS_ERROR("Size of command and limit do not match!");
+    return;
+  }
+  
+  for (int i = 0; i < cmd.size(); i++)
+  {
+    if (cmd[i] > limit[i])
+    {
+      cmd[i] = limit[i];
+    }
+    else if (cmd[i] < -limit[i])
+    {
+      cmd[i] = -limit[i];
+    }
+  }
 }
 
 void DragonFullVectoringImpedanceController::admittanceControl()
@@ -1834,7 +1898,6 @@ void DragonFullVectoringImpedanceController::admittanceControl()
   KDL::Frame target_frame(KDL::Rotation::RPY(0, 0, 1.57), KDL::Vector(ee_pos_(0), ee_pos_(1), ee_pos_(2)));
   int ret = ik_solver.CartToJnt(q_init_, target_frame, q_result_);
   // std::cout<<"target_frame:" <<ee_pos_.transpose()<<" ret: "<<ret<<std::endl;
-
   for (int i = 0; i < 6; i++)
     joint_cmd_.position[i] = q_result_(i);
   // std::cout<<joint_cmd_<<std::endl;
@@ -1842,18 +1905,18 @@ void DragonFullVectoringImpedanceController::admittanceControl()
   KDL::Frame current_frame;
   fk_solver.JntToCart(q_init_, current_frame);
   Eigen::Vector3d current_pose = aerial_robot_model::kdlToEigen(current_frame.p);
-  //std::cout<<"current_pose:" <<current_pose.transpose()<<std::endl;
+  // std::cout<<"current_pose:" <<current_pose.transpose()<<std::endl;
   if (ret >= 0) 
     q_init_ = q_result_;   // 只有成功才更新
-  else
-  {
-    q_init_(0) = 0.0;
-    q_init_(1) = 1.02;
-    q_init_(2) = 0.0;
-    q_init_(3) = 1.02;
-    q_init_(4) = 0.0;
-    q_init_(5) = -0.53;
-  }
+  // else
+  // {
+  //   q_init_(0) = 0.0;
+  //   q_init_(1) = 1.02;
+  //   q_init_(2) = 0.0;
+  //   q_init_(3) = 1.02;
+  //   q_init_(4) = 0.0;
+  //   q_init_(5) = -0.53;
+  // }
 
   if (plan_flag_)
   {
@@ -1880,7 +1943,7 @@ void DragonFullVectoringImpedanceController::admittanceControl()
     fext_ = Eigen::Vector3d::Zero();
   }
     std::cout<<"q1"<<q_result_(0)<<" q2"<<q_result_(1)<<" q3"<<q_result_(2)<<" q4"<<q_result_(3)<<" q5"<<q_result_(4)<<" q6"<<q_result_(5)<<std::endl;
-  time_ = ros::Time::now();
+ 
 
 }
 

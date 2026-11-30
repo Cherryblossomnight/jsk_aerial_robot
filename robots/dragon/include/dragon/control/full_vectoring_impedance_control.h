@@ -139,7 +139,8 @@ namespace aerial_robot_control
     bool plan_flag_;
 
     ros::Time time_;
-
+    Eigen::Matrix3d pre_I_;
+    Eigen::Vector3d pre_be_pos_;
     sensor_msgs::JointState joint_cmd_;
 
 
@@ -240,6 +241,8 @@ namespace aerial_robot_control
       std::lock_guard<std::mutex> lock(wrench_mutex_);
       target_wrench_cog_ = target_wrench_cog;
     }
+    void clampCommand(Eigen::VectorXd &cmd, const Eigen::Vector3d &limit);
+
 
     void controlCore() override;
     void rotorInterfereCompensation();

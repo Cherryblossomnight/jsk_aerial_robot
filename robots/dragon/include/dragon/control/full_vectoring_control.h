@@ -156,6 +156,7 @@ namespace aerial_robot_control
     Eigen::MatrixXd momentum_observer_matrix_;
     Eigen::VectorXd integrate_term_;
     double prev_est_wrench_timestamp_;
+   
 
     /* rotor aerodynamic interference */
     bool rotor_interfere_compensate_;

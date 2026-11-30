@@ -1429,45 +1429,151 @@ void DragonFullVectoringController::planStartCallback(const std_msgs::BoolConstP
 void DragonFullVectoringController::admittanceControl()
 {
 
-  if (plan_flag_)
-  {
-    //Eigen::Vector3d ee_pos_ = pd_ + ee_pos_ref_;
-    Eigen::Vector3d ee_pos_ = ee_pos_ref_;
+  //  double dt = (ros::Time::now() - time_).toSec();
 
-    std::cout<<"ee_pos_ref"<<std::endl;
-    
-    // inverse kinematics to get the target gimbal anglles
-    KDL::Chain chain;
-    bool ok = robot_model_->getTree().getChain("link1", "end_frame", chain);
-   
+  // KDL::JntArray joint_processed_joint = dragon_robot_model_->getJointPositions();
+  // const auto& joint_index_map = dragon_robot_model_->getJointIndexMap();
+  // Eigen::Vector3d fref = Eigen::Vector3d::Zero();
+  // // // filter external force
+  // double alpha = 0.8;
+  // fext_(0) = alpha * est_external_wrench_(0) + (1 - alpha) * fext_(0);
+  // fext_(1) = alpha * est_external_wrench_(1) + (1 - alpha) * fext_(1);
+  // fext_(2) = alpha * est_external_wrench_(2) + (1 - alpha) * fext_(2);
+
+
+  // // // if (Fext_(0) > 0.35)
+  // // //   Fext_(0) = 0.35;
+  // // // else if (Fext_(0) < -2.2)
+  // // //   Fext_(0) = -2.2;
+  // // fref(0) = fref_;
+  // //defferential method to calculate distance 
+  // Eigen::Matrix3d ma = Eigen::Matrix3d::Zero();
+  // Eigen::Matrix3d ca = Eigen::Matrix3d::Zero();
+  // Eigen::Matrix3d ka = Eigen::Matrix3d::Zero();
+  // ma(0, 0) = max_;
+  // ma(1, 1) = mayz_;
+  // ma(2, 2) = mayz_;
+  // ca(0, 0) = cax_;
+  // ca(1, 1) = cayz_;
+  // ca(2, 2) = cayz_;
+  // ka(0, 0) = kax_;
+  // ka(1, 1) = kayz_;
+  // ka(2, 2) = kayz_;
+  // pd_ddot_ = ma.inverse() * ((fext_ - fref) - ka * pd_ - ca * pd_dot_);
+  // pd_dot_ = pd_ddot_ * dt + pd_dot_;
+  // pd_ = pd_dot_ * dt + pd_;
+  // if (pd_(0) > 0.2)
+  //   pd_(0) = 0.2;
+  // else if  (pd_(0) < -0.2)
+  //   pd_(0) = -0.2;
+  // if (pd_(1) > 0.2)
+  //   pd_(1) = 0.2;
+  // else if  (pd_(1) < -0.2)
+  //   pd_(1) = -0.2;
+  //    if (pd_(2) > 0.2)
+  //   pd_(2) = 0.2;
+  // else if  (pd_(2) < -0.2)
+  //   pd_(2) = -0.2;
+  // //  std::cout<<"kax_:"  <<kax_<<std::endl;
+  // //   std::cout<<"f_:"  <<fext_<<std::endl;
+  // //    std::cout<<"pd_d:" <<pd_dot_.transpose()<<std::endl;
+  // // std::cout<<"pd_:" <<pd_.transpose()<<std::endl;
+  // pd_(1) = 0.0;
+  // pd_(2) = 0.0;
+
+
+
+ 
+
+  // // pd_(1) = pd_(0);
+  // // pd_(0) = 0.0;
+
+
+  //   // geometry_msgs::Pose ee_pose;
+  //   // std::cout<<"fext_"<<fx_<<std::endl;
+  //   // std::cout<<"xd_"<<xd_<<std::endl;
+  //   // ee_pose.position.x = xd_;
+
+  //   // ---------------CoG--------------------
+  //   // Calculate joint angle from theta
+
+  // // ee_ad_pos_[1] = ee_ad_pos_[0];
+  // // ee_ad_pos_[0] = 0.0;
+  // // ee_ad_pos_[2] = 0.0;
+  // //Eigen::Vector3d ee_pos_ = ee_ad_pos_ + ee_pos_ref_;
+  // Eigen::Vector3d ee_pos_ = ee_pos_ref_;
+  // std::cout<<"ee_pos"<<ee_pos_<<std::endl;
   
-    KDL::JntArray q_min(6), q_max(6);
-
-    for (int i = 0; i < 6; i++) 
-    {
-      q_min(i) = -1.57;
-      q_max(i) =  1.57;
-    }
-
-    KDL::ChainFkSolverPos_recursive fk_solver(chain);
-    KDL::ChainIkSolverVel_pinv ik_vel(chain);
-
-    KDL::ChainIkSolverPos_NR_JL ik_solver(chain, q_min, q_max, fk_solver, ik_vel);
-
+  // //inverse kinematics to get the target gimbal angles
+  // KDL::Chain chain;
+  // bool ok = robot_model_->getTree().getChain("link1", "end_frame", chain);
   
-    KDL::Frame target_frame(KDL::Rotation::RPY(0, 0, 0), KDL::Vector(ee_pos_(0), ee_pos_(1), ee_pos_(2)));
-    int ret = ik_solver.CartToJnt(q_init_, target_frame, q_result_);
-    std::cout<<"target_frame:" <<ee_pos_.transpose()<<std::endl;
 
-    for (int i = 0; i < 6; i++)
-      joint_cmd_.position[i] = q_result_(i);
-    std::cout<<joint_cmd_<<std::endl;
-    q_init_ = q_result_;
+  // KDL::JntArray q_min(6), q_max(6);
+
+  // for (int i = 0; i < 6; i++) 
+  // {
+  //   q_min(i) = -1.57;
+  //   q_max(i) =  1.57;
+  // }
+
+  // KDL::ChainFkSolverPos_recursive fk_solver(chain);
+  // KDL::ChainIkSolverVel_pinv ik_vel(chain);
+
+  // KDL::ChainIkSolverPos_NR_JL ik_solver(chain, q_min, q_max, fk_solver, ik_vel);
+
+
+  // KDL::Frame target_frame(KDL::Rotation::RPY(0, 0, 1.57), KDL::Vector(ee_pos_(0), ee_pos_(1), ee_pos_(2)));
+  // int ret = ik_solver.CartToJnt(q_init_, target_frame, q_result_);
+  // // std::cout<<"target_frame:" <<ee_pos_.transpose()<<" ret: "<<ret<<std::endl;
+  // for (int i = 0; i < 6; i++)
+  //   joint_cmd_.position[i] = q_result_(i);
+  // // std::cout<<joint_cmd_<<std::endl;
+  // std::cout<<"pos_mode"<<pos_mode_<<std::endl;
+  // KDL::Frame current_frame;
+  // fk_solver.JntToCart(q_init_, current_frame);
+  // Eigen::Vector3d current_pose = aerial_robot_model::kdlToEigen(current_frame.p);
+  // // std::cout<<"current_pose:" <<current_pose.transpose()<<std::endl;
+  // if (ret >= 0) 
+  //   q_init_ = q_result_;   // 只有成功才更新
+  // // else
+  // // {
+  // //   q_init_(0) = 0.0;
+  // //   q_init_(1) = 1.02;
+  // //   q_init_(2) = 0.0;
+  // //   q_init_(3) = 1.02;
+  // //   q_init_(4) = 0.0;
+  // //   q_init_(5) = -0.53;
+  // // }
+
+  // if (plan_flag_)
+  // {
+  //   for (int i = 0; i < 6; i++)
+  //     joint_cmd_.position[i] = q_result_(i);
+  //   //Eigen::Vector3d ee_ad_pos_ = pd_;
+  
+  //   joints_ctrl_pub_.publish(joint_cmd_);
+  //   //ee_pos_pub_.publish(ee_pose);
+  //   joint_processed_joint(joint_index_map.find(std::string("joint1_pitch"))->second) = q_result_(0);
+  //   joint_processed_joint(joint_index_map.find(std::string("joint1_yaw"))->second) = q_result_(1);
+  //   joint_processed_joint(joint_index_map.find(std::string("joint2_pitch"))->second) = q_result_(2);
+  //   joint_processed_joint(joint_index_map.find(std::string("joint2_yaw"))->second) = q_result_(3);
+  //   joint_processed_joint(joint_index_map.find(std::string("joint3_pitch"))->second) = q_result_(4);
+  //   joint_processed_joint(joint_index_map.find(std::string("joint3_yaw"))->second) = q_result_(5);
+  //   robot_model_for_control_->updateRobotModel(joint_processed_joint);
     
-    joints_ctrl_pub_.publish(joint_cmd_);
-  }
-
+  // }
+  // else
+  // {
+  //   pd_ = Eigen::Vector3d::Zero();
+  //   pd_dot_ = Eigen::Vector3d::Zero();
+  //   pd_ddot_ = Eigen::Vector3d::Zero();
+  //   fext_ = Eigen::Vector3d::Zero();
+  // }
+  //   std::cout<<"q1"<<q_result_(0)<<" q2"<<q_result_(1)<<" q3"<<q_result_(2)<<" q4"<<q_result_(3)<<" q5"<<q_result_(4)<<" q6"<<q_result_(5)<<std::endl;
 }
+
+
 
 void DragonFullVectoringController::externalWrenchEstimate()
 {
