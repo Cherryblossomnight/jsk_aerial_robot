@@ -17,6 +17,11 @@ reset = rospy.get_param("~reset", False)
 reverse_reset = rospy.get_param("~reverse_reset", False)
 
 desire_joint = JointState()
+desire_joint.name = [
+        "joint1_pitch", "joint1_yaw",
+        "joint2_pitch", "joint2_yaw",
+        "joint3_pitch", "joint3_yaw",
+    ]
 desire_att = Vector3Stamped(vector = Vector3(0,0,0))
 desire_att.header.stamp = rospy.Time.now()
 

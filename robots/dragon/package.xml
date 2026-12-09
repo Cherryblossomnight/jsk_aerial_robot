@@ -20,6 +20,9 @@
   <build_depend>nlopt</build_depend>
   <build_depend>pluginlib</build_depend>
   <build_depend>std_srvs</build_depend>
+  <build_depend>sensor_msgs</build_depend>
+  <build_depend>spinal</build_depend>
+  <build_depend>std_msgs</build_depend>
 
   <run_depend>aerial_robot_control</run_depend>
   <run_depend>aerial_robot_model</run_depend>
@@ -34,6 +37,9 @@
   <run_depend>nlopt</run_depend>
   <run_depend>pluginlib</run_depend>
   <run_depend>std_srvs</run_depend>
+  <run_depend>sensor_msgs</run_depend>
+  <run_depend>spinal</run_depend>
+  <run_depend>std_msgs</run_depend>
 
   <test_depend>rostest</test_depend>
 

@@ -11,6 +11,9 @@ find_package(catkin REQUIRED COMPONENTS
   mujoco_ros_control
   pluginlib
   roscpp
+  sensor_msgs
+  spinal
+  std_msgs
   std_srvs
 )
 
@@ -76,6 +79,10 @@ target_link_libraries(dragon_tracker_rlagent
 )
 
 # Demo nodes
+add_executable(simulated_neuron src/control/simulated_neuron.cpp)
+add_dependencies(simulated_neuron ${catkin_EXPORTED_TARGETS})
+target_link_libraries(simulated_neuron ${catkin_LIBRARIES})
+
 add_executable(full_state_traj_demo src/demo/full_state_traj_demo.cpp)
 target_link_libraries(full_state_traj_demo ${catkin_LIBRARIES})
 add_dependencies(full_state_traj_demo aerial_robot_msgs_generate_messages_cpp)
@@ -104,7 +111,7 @@ target_link_libraries(dragon_jacobian_test dragon_numerical_jacobians ${catkin_L
 install(DIRECTORY include/${PROJECT_NAME}/ test/${PROJECT_NAME}/
   DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION})
 
-install(TARGETS dragon_jacobian_test full_state_traj_demo root_6D_traj_demo root_3D_traj_demo
+install(TARGETS simulated_neuron dragon_jacobian_test full_state_traj_demo root_6D_traj_demo root_3D_traj_demo
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )
 

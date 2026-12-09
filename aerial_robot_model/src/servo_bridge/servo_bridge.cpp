@@ -679,6 +679,9 @@ ServoBridge::ServoBridge(ros::NodeHandle nh, ros::NodeHandle nhp):
   startup_torque_state_(StartupTorqueState::DISABLED)
 {
   nh_.param("/use_sim_time", simulation_mode_, false);
+  nhp_.param("external_sim_servo_control", external_sim_servo_control_, false);
+  nhp_.param("external_sim_servo_groups", external_sim_servo_groups_,
+             vector<string>{"joints", "gimbals"});
   nhp_.param("use_mujoco", use_mujoco_, false);
   if(use_mujoco_)
     {
@@ -1011,7 +1014,10 @@ ServoBridge::ServoBridge(ros::NodeHandle nh, ros::NodeHandle nhp):
                   /* set the initial angle */
                   std_msgs::Float64 msg;
                   nh_.getParam(string("servo_controller/") + servo_group_params.first + string("/") + servo_params.first + string("/simulation/init_value"), msg.data);
-                  servo_target_pos_sim_pubs_[servo_group_params.first].back().publish(msg);
+                  if (!external_sim_servo_control_ ||
+                      std::find(external_sim_servo_groups_.begin(), external_sim_servo_groups_.end(),
+                                servo_group_params.first) == external_sim_servo_groups_.end())
+                    servo_target_pos_sim_pubs_[servo_group_params.first].back().publish(msg);
                 }
             }
         }
@@ -1433,7 +1439,10 @@ void ServoBridge::servoCtrlCallback(const sensor_msgs::JointStateConstPtr& servo
       mujoco_control_input_msg.effort.push_back(
         servo_ctrl_msg->effort[command_index]);
 
-    if (simulation_mode_) {
+    const bool external_control = external_sim_servo_control_ &&
+      std::find(external_sim_servo_groups_.begin(), external_sim_servo_groups_.end(),
+                servo_group_name) != external_sim_servo_groups_.end();
+    if (simulation_mode_ && !external_control) {
       std_msgs::Float64 msg;
       msg.data = has_position
         ? servo_ctrl_msg->position[command_index]

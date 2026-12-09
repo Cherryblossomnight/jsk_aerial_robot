@@ -19,8 +19,14 @@ class InitPose(object):
         self.joint_num = len([k for k in joint_controller_params.keys() if 'controller' in k])
         self.joint_names = [joint_controller_params['controller' + str(i+1)]['name'] for i in range(self.joint_num)]
 
-        self.init_angles = np.array([joint_controller_params['controller' + str(i+1)]['simulation']['init_value'] \
-                                     if 'simulation' in joint_controller_params['controller' + str(i+1)] else 0 for i in range(self.joint_num)])
+        # Effort controllers use init_value as torque; init_pose stores the angle.
+        group_sim = joint_controller_params.get('simulation', {})
+        init_angles = []
+        for i in range(self.joint_num):
+            simulation = dict(group_sim)
+            simulation.update(joint_controller_params['controller' + str(i+1)].get('simulation', {}))
+            init_angles.append(simulation.get('init_pose', simulation.get('init_value', 0.0)))
+        self.init_angles = np.array(init_angles)
 
         self.curr_angles = None
 

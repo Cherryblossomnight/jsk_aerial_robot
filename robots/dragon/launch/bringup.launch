@@ -31,6 +31,9 @@
   <arg name="spawn_z" default="0.10"/>
   <arg name="spawn_yaw" default="-1.57"/>
   <arg name="mujoco" default="False" />
+  <!-- MIT servo backend for the new Gazebo model; false restores Servo.yaml. -->
+  <arg name="simulated_neuron" default="$(arg new_model)" />
+  <arg name="use_simulated_neuron" value="$(eval arg('simulated_neuron') and arg('simulation') and not arg('real_machine') and not arg('mujoco'))" />
   <arg name="robot_id" default="" />
   <arg name="robot_ns" value="dragon$(arg robot_id)" />
   <arg name="config_dir" default="$(find dragon)/config/$(arg link_num)/$(arg model_name)" />
@@ -59,7 +62,10 @@
     ###########  Servo Config  ###########
     <group ns="servo_controller" clear_params="true">
     </group>
-    <rosparam file="$(arg config_dir)/Servo.yaml" command="load" />
+    <rosparam file="$(arg config_dir)/Servo.yaml" command="load" unless="$(arg use_simulated_neuron)" />
+    <rosparam file="$(arg config_dir)/RLServoSim.yaml" command="load" if="$(arg use_simulated_neuron)" />
+    <!-- Position targets are persistent, including commands published only once. -->
+    <param name="simulated_neuron/target_watchdog" value="0.0" if="$(arg use_simulated_neuron)" />
 
     ###########  Battery Config  ###########
     <rosparam file="$(arg config_dir)/Battery.yaml" command="load" />
@@ -108,7 +114,13 @@
   ###########  Servo Bridge  ###########
   <node pkg="aerial_robot_model" type="servo_bridge_node" name="servo_bridge"  output="screen" ns="$(arg robot_ns)">
     <param name="use_mujoco" value="true" if="$(arg mujoco)"/>
+    <param name="external_sim_servo_control" value="$(arg use_simulated_neuron)" />
+    <rosparam param="external_sim_servo_groups">[joints]</rosparam>
   </node>
+
+  <node pkg="dragon" type="simulated_neuron" name="simulated_neuron"
+        ns="$(arg robot_ns)" output="screen" required="true"
+        if="$(arg use_simulated_neuron)" />
 
   ########## Simulation in Gazebo #########
   <include file="$(find aerial_robot_simulation)/launch/gazebo.launch" if = "$(eval arg('simulation') and not arg('real_machine') and not arg('mujoco'))" >
@@ -122,6 +134,7 @@
     <arg name="spawn_z" value="$(arg spawn_z)" />
     <arg name="spawn_yaw" value="$(arg spawn_yaw)" />
   </include>
+  <param name="$(arg robot_ns)/joint_state_controller/publish_rate" value="200" if="$(arg use_simulated_neuron)" />
   <node pkg="dragon" type="gazebo_quick_init_pose.py" name="quick_init_pose"  output="screen" ns="$(arg robot_ns)" if = "$(eval arg('simulation') and not arg('real_machine') and not arg('mujoco'))"  />
 
   ########## Simulation in Mujoco #########

@@ -313,6 +313,8 @@ protected:
   double moving_angle_thresh_;
   bool send_init_joint_pose_;
   bool simulation_mode_;
+  bool external_sim_servo_control_;
+  vector<string> external_sim_servo_groups_;
   bool use_mujoco_;
   bool auto_configure_direct_servo_;
   map<string, bool> startup_torque_enable_;
